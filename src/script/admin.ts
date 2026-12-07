@@ -9,9 +9,13 @@ dotenv.config();
 
 async function createAdmin() {
   try {
-    const email = "admin@example.com";
-    const name = "Admin User";
-    const password = "Admin@123";
+    const email = process.env.ADMIN_EMAIL ?? "admin@example.com";
+    const name = process.env.ADMIN_NAME ?? "Admin User";
+    const password = process.env.ADMIN_PASSWORD ?? "Admin@123";
+
+    if (process.env.NODE_ENV === "production" && !process.env.ADMIN_PASSWORD) {
+      throw new Error("ADMIN_PASSWORD must be set in production");
+    }
 
     //Check if admin already exists
     const existing = await db

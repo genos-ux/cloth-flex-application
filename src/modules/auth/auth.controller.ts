@@ -108,10 +108,13 @@ export async function login(
         }
     );
 
+    const isProduction = process.env.NODE_ENV === "production";
+
     res.cookie("access_token", token, {
         httpOnly: true,
-        secure: false,
-        sameSite: "lax",
+        secure: isProduction,
+        // Cross-site cookies (e.g. separate frontend domain) require SameSite=None.
+        sameSite: isProduction ? "none" : "lax",
         maxAge: 60 * 60 * 1000,
     });
 
@@ -132,10 +135,12 @@ export async function logout(
   req: Request,
   res: Response
 ) {
+  const isProduction = process.env.NODE_ENV === "production";
+
   res.clearCookie("access_token", {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
+    secure: isProduction,
+    sameSite: isProduction ? "none" : "lax",
   });
 
   return successResponse(

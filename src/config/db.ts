@@ -8,11 +8,16 @@ if (!process.env.DATABASE_URL) {
   throw new Error("DATABASE_URL is not defined");
 }
 
+const databaseUrl = process.env.DATABASE_URL;
+
+// Neon requires SSL, while a local Postgres container usually does not.
+const useSsl =
+  process.env.NODE_ENV === "production" ||
+  /sslmode=require/i.test(databaseUrl);
+
 const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
-  ssl: {
-    rejectUnauthorized: false,
-  },
+  connectionString: databaseUrl,
+  ssl: useSsl ? { rejectUnauthorized: false } : undefined,
   max: 5,
 });
 

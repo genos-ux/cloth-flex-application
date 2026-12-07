@@ -92,17 +92,25 @@ export async function verifyPayment(reference: string) {
 export async function handleWebhook(payload: any, signature: string) {
   const crypto = await import("crypto");
 
+  const rawBody = Buffer.isBuffer(payload)
+    ? payload
+    : Buffer.from(
+        typeof payload === "string" ? payload : JSON.stringify(payload)
+      );
+
   const hash = crypto
     .createHmac("sha512", PAYSTACK_SECRET)
-    .update(JSON.stringify(payload))
+    .update(rawBody)
     .digest("hex");
 
   if (hash !== signature) {
     throw new BadRequestException("Invalid webhook signature");
   }
 
-  if (payload.event === "charge.success") {
-    const reference = payload.data?.reference;
+  const event = JSON.parse(rawBody.toString());
+
+  if (event.event === "charge.success") {
+    const reference = event.data?.reference;
     if (reference) {
       await verifyPayment(reference);
     }

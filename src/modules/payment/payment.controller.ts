@@ -16,7 +16,7 @@ export async function initializePaymentHandler(req: Request, res: Response) {
 }
 
 export async function verifyPaymentHandler(req: Request, res: Response) {
-  const { reference } = req.params;
+  const reference = req.params.reference as string;
 
   const data = await verifyPayment(reference);
 

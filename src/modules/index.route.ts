@@ -10,6 +10,28 @@ import paymentRoute from "./payment/payment.route";
 
 const indexRoute: Router = Router();
 
+/**
+ * @swagger
+ * /api/health:
+ *   get:
+ *     summary: Service health check
+ *     tags: [Health]
+ *     responses:
+ *       200:
+ *         description: Service is up and running
+ */
+indexRoute.get("/health", (_req, res) => {
+  res.status(200).json({
+    success: true,
+    message: "Service is healthy",
+    data: {
+      status: "ok",
+      uptime: process.uptime(),
+      timestamp: new Date().toISOString(),
+    },
+  });
+});
+
 indexRoute.use("/auth", authRoute);
 indexRoute.use("/products", productRoute);
 indexRoute.use("/categories", categoryRoute);
