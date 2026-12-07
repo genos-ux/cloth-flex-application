@@ -32,3 +32,17 @@ services:
         sync: false
       - key: ADMIN_PASSWORD
         sync: false
+
+  # Pings the API every 7 minutes so the free web service does not spin down,
+  # and so failures show up in Render. Cron jobs require a paid instance type.
+  - type: cron
+    name: cloth-flex-health-check
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    schedule: "*/7 * * * *"
+    dockerCommand: bun run src/script/health-check.ts
+    plan: 0.5c-512mb
+    envVars:
+      # Change this if your Render service URL is different.
+      - key: API_URL
+        value: https://cloth-flex-api.onrender.com

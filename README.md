@@ -163,6 +163,7 @@ bun run start   # plain run
 | `bun run db:studio` | Open Drizzle Studio |
 | `bun run db:seed` | Backfill missing product SKUs |
 | `bun run admin:create` | Create an admin user from env vars |
+| `bun run health:check` | Ping `/api/health` and exit non-zero on failure |
 | `bun run build` | Type-check (the project runs TypeScript directly with Bun) |
 
 ## API documentation
@@ -255,6 +256,31 @@ curl https://<your-service>.onrender.com/api/health
 ```
 
 Then open `https://<your-service>.onrender.com/api-docs`.
+
+### 9. Keep-alive cron job
+
+Render free web services spin down after about 15 minutes without traffic. The
+`render.yaml` file defines a cron job that calls `/api/health` every 7 minutes:
+
+```yaml
+- type: cron
+  name: cloth-flex-health-check
+  runtime: docker
+  schedule: "*/7 * * * *"
+  dockerCommand: bun run src/script/health-check.ts
+```
+
+Set `API_URL` on the cron service to your deployed API URL (the blueprint
+defaults to `https://cloth-flex-api.onrender.com`). The script is
+`src/script/health-check.ts` and can also be run locally:
+
+```bash
+API_URL=https://<your-service>.onrender.com bun run health:check
+```
+
+Cron jobs require a paid Render instance type. If you stay on the free plan,
+use an external uptime monitor (UptimeRobot, cron-job.org, GitHub Actions) to
+call `/api/health` every 7–14 minutes instead.
 
 ## Security notes
 
